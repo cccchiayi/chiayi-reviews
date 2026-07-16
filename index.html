@@ -108,6 +108,9 @@
     background-image:var(--avatar-img);
     background-size:cover;background-position:center;
     flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:15px;font-weight:700;
+    text-shadow:0 1px 3px rgba(0,0,0,.65), 0 0 2px rgba(0,0,0,.5);
   }
   .who{flex:1;min-width:0;}
   .who-name{font-size:14px;font-weight:500;color:var(--g-text);}
@@ -237,7 +240,7 @@ function renderList(){
     listEl.innerHTML = reviews.map(r => `
       <div class="review">
         <div class="review-top">
-          <div class="avatar" style="background:${colorForName(r.surname)}">${escapeHTML(r.surname.slice(0,1))}</div>
+          <div class="avatar">${escapeHTML(r.surname.slice(0,1))}</div>
           <div class="who">
             <div class="who-name">${escapeHTML(r.surname)}先生／女士 · ${escapeHTML(String(r.age))}歲</div>
             <div class="who-meta">${timeAgo(r.timestamp)}</div>
