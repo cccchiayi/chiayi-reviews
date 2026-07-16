@@ -190,7 +190,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY = 'chiayi-culture-reviews';
+const FIREBASE_DB_URL = 'https://chiayi-culture-default-rtdb.asia-southeast1.firebasedatabase.app';
 const AVATAR_COLORS = ['#1a73e8','#188038','#e37400','#d93025','#9334e6','#009688','#c2185b'];
 let reviews = [];
 let posting = false;
@@ -264,8 +264,10 @@ function renderList(){
 
 async function loadReviews(silent){
   try{
-    const result = await window.storage.get(STORAGE_KEY, true);
-    const data = result ? JSON.parse(result.value) : [];
+    const res = await fetch(`${FIREBASE_DB_URL}/reviews.json`);
+    const json = await res.json();
+    // Firebase returns an object keyed by push-id, or null if empty
+    const data = json ? Object.values(json).sort((a,b)=>b.timestamp - a.timestamp) : [];
     // only re-render if changed, to avoid disrupting user typing
     if(JSON.stringify(data) !== JSON.stringify(reviews)){
       reviews = data;
@@ -325,17 +327,14 @@ document.getElementById('postBtn').addEventListener('click', async ()=>{
   };
 
   try{
-    let current = [];
-    try{
-      const result = await window.storage.get(STORAGE_KEY, true);
-      current = result ? JSON.parse(result.value) : [];
-    }catch(e){ current = []; }
+    const res = await fetch(`${FIREBASE_DB_URL}/reviews.json`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(newReview)
+    });
+    if(!res.ok) throw new Error('Firebase write failed');
 
-    current.unshift(newReview);
-    if(current.length > 500) current = current.slice(0,500);
-
-    await window.storage.set(STORAGE_KEY, JSON.stringify(current), true);
-    reviews = current;
+    reviews.unshift(newReview);
     renderList();
     resetForm();
     showToast('感謝您的分享！');
